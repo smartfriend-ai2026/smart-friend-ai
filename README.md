@@ -1,0 +1,1 @@
+# smart-friend-ai
