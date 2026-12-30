@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101323">
+<title>智能朋友 AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171b30;--panel2:#202641;--line:#303958;--text:#f3f5ff;--muted:#aab2ce;--accent:#9b8cff;--accent2:#68d7dc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#30345e 0%,#11152a 42%,#0b0e1a 100%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:850px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 3px 14px;border-bottom:1px solid #ffffff14}
+.brand{display:flex;align-items:center;gap:11px}.orb{width:42px;height:42px;border-radius:15px;background:linear-gradient(140deg,#a48bff,#5ed6df);display:grid;place-items:center;color:#101323;font-size:22px;box-shadow:0 5px 25px #8d85ff55}
+h1{font-size:18px;margin:0 0 3px}.sub{font-size:12px;color:var(--muted)}button{font:inherit;cursor:pointer}
+.iconbtn{border:1px solid var(--line);background:#1b2036;color:var(--text);border-radius:12px;padding:9px 12px}
+.hero{text-align:center;padding:28px 12px 15px}.hero .big{font-size:42px;margin-bottom:8px}.hero h2{font-size:21px;margin:0 0 8px}.hero p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 auto;max-width:480px}
+.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #3b4565;background:#171d34;padding:6px 10px;border-radius:99px;color:#cbd2ef;font-size:11px;margin-top:12px}.dot{width:7px;height:7px;background:#f1bd65;border-radius:50%}
+#messages{flex:1;display:flex;flex-direction:column;gap:13px;padding:12px 0 20px;overflow:auto;min-height:220px}
+.msg{display:flex;gap:9px;align-items:flex-start;max-width:94%}.msg.user{align-self:flex-end;flex-direction:row-reverse}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:11px;display:grid;place-items:center;background:#282d4c;color:#dcd8ff;font-size:14px}.user .avatar{background:#31505a;color:#b7f6f1}
+.bubble{padding:12px 14px;border:1px solid #ffffff12;border-radius:4px 15px 15px 15px;background:#1a2036;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.user .bubble{background:#33305b;border-radius:15px 4px 15px 15px}
+.composer{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d1020 18%)}
+.quick{display:flex;gap:8px;overflow:auto;padding:3px 0 10px}.quick button{white-space:nowrap;background:#1b2036;border:1px solid var(--line);color:#d7dcf3;border-radius:99px;padding:7px 11px;font-size:12px}
+.entry{display:flex;gap:8px;align-items:flex-end;background:#191e33;border:1px solid #3a4261;border-radius:18px;padding:8px;box-shadow:0 8px 28px #0004}
+textarea{flex:1;resize:none;max-height:120px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:15px/1.45 inherit;padding:10px 7px}
+.send{width:43px;height:43px;border:0;border-radius:14px;background:linear-gradient(140deg,#a48bff,#69d9df);color:#11152a;font-weight:800;font-size:18px}
+.foot{text-align:center;color:#77809f;font-size:10px;padding:7px 0 2px}
+.overlay{display:none;position:fixed;inset:0;background:#050713c9;z-index:5;padding:18px;overflow:auto}.overlay.show{display:block}.sheet{max-width:600px;margin:5vh auto;background:#171c31;border:1px solid var(--line);border-radius:20px;padding:19px}.sheet h3{margin:0 0 7px}.sheet p,.hint{font-size:12px;color:var(--muted);line-height:1.55}.field{margin:14px 0}.field label{display:block;font-size:13px;margin-bottom:7px;color:#dce1f7}.field input,.field textarea{width:100%;background:#0f1426;border:1px solid #38415f;border-radius:11px;padding:12px;color:white;font:14px inherit;min-height:auto}.field textarea{height:76px}.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:17px}.primary{background:#9c8cff;color:#11152a;border:0;border-radius:11px;padding:10px 15px;font-weight:700}.secondary{background:#252b44;color:#e9ecff;border:1px solid var(--line);border-radius:11px;padding:10px 15px}
+@media(min-width:700px){.app{padding-left:24px;padding-right:24px} .hero{padding-top:42px}#messages{padding-left:28px;padding-right:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="orb">✦</div><div><h1>智能朋友 AI</h1><div class="sub">你的私人 AI 工作台 · 初始版 0.1</div></div></div>
+ <button class="iconbtn" id="settingsBtn">⚙ 设置</button>
+</header>
+<section class="hero" id="welcome">
+ <div class="big">🤖</div><h2>你好，我是智能朋友</h2>
+ <p>这是我们亲手搭建的第一个版本。现在可以体验界面、保存本地聊天；连接模型后，就能获得真正的大模型回答。</p>
+ <div class="status"><span class="dot"></span><span id="modeText">演示模式 · 尚未连接语言模型</span></div>
+</section>
+<main id="messages" aria-live="polite"></main>
+<section class="composer">
+ <div class="quick">
+  <button data-prompt="介绍一下你自己">👋 认识一下</button>
+  <button data-prompt="帮我制定一个今天的学习计划">📚 学习计划</button>
+  <button data-prompt="给我想一个科幻故事的创意">✨ 创意灵感</button>
+  <button data-prompt="解释一下人工智能是怎么工作的">🧠 AI 知识</button>
+ </div>
+ <div class="entry"><textarea id="input" rows="1" placeholder="和智能朋友说点什么……"></textarea><button class="send" id="send" aria-label="发送">➤</button></div>
+ <div class="foot">聊天记录仅保存在当前浏览器 · 模型连接需自行配置</div>
+</section>
+</div>
+<div class="overlay" id="settings">
+ <div class="sheet">
+  <h3>连接真正的大模型</h3>
+  <p>此版本是独立前端。要获得类似 ChatGPT 的真实回答，需要一个兼容 OpenAI Chat Completions 格式的模型服务。服务商可能收费，也可能有免费额度；并非所有服务都允许浏览器直接跨域调用。</p>
+  <div class="field"><label>API 地址（Base URL）</label><input id="base" placeholder="例如：https://你的服务商/v1"></div>
+  <div class="field"><label>模型名称</label><input id="model" placeholder="填写服务商提供的模型 ID"></div>
+  <div class="field"><label>API Key（仅本次打开期间保存在内存）</label><input id="key" type="password" autocomplete="off" placeholder="粘贴服务商提供的密钥"></div>
+  <div class="field"><label>AI 人格设定</label><textarea id="persona">你是智能朋友，一个温暖、诚实、有耐心的中文 AI 助手。回答清楚自然；不知道时坦诚说明，不编造事实。</textarea></div>
+  <p class="hint">安全提醒：不要把密钥发给任何人，也不要在公共设备输入。直接在浏览器调用 API 会让密钥暴露在本机网页环境；更安全的正式版本应通过受保护的后端代理连接模型。保存的聊天记录可在此浏览器清除。</p>
+  <div class="actions"><button class="secondary" id="clear">清空聊天</button><button class="secondary" id="close">返回</button><button class="primary" id="save">保存设置</button></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let apiKey="", busy=false;
+let history=JSON.parse(localStorage.getItem("sf_history")||"[]");
+let config=JSON.parse(localStorage.getItem("sf_config")||'{"base":"","model":"","persona":"你是智能朋友，一个温暖、诚实、有耐心的中文 AI 助手。回答清楚自然；不知道时坦诚说明，不编造事实。"}');
+function saveHistory(){localStorage.setItem("sf_history",JSON.stringify(history.slice(-80)))}
+function addMessage(role,content,save=true){
+ const row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");
+ const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"我":"✦";
+ const b=document.createElement("div");b.className="bubble";b.textContent=content;
+ row.append(av,b);$("messages").append(row);$("messages").scrollTop=$("messages").scrollHeight;
+ if(save){history.push({role:role==="assistant"?"assistant":"user",content});saveHistory()}
+}
+function render(){ $("messages").innerHTML="";history.forEach(m=>addMessage(m.role,m.content,false)); }
+function updateMode(){const on=!!(config.base&&config.model&&apiKey);$("modeText").textContent=on?"已填写模型连接信息 · 可尝试连接":"演示模式 · 尚未连接语言模型";$("modeText").previousElementSibling.style.background=on?"#69d9a5":"#f1bd65"}
+function demoReply(q){
+ if(/你是谁|介绍一下/.test(q))return "我是智能朋友 AI 的初始版本。现在我已经有聊天界面和本地聊天记录功能；接入真正的语言模型后，才能进行开放式理解、推理和知识问答。";
+ if(/学习计划/.test(q))return "当然！可以先试试这个轻量计划：\\n1. 10 分钟了解一个新概念。\\n2. 15 分钟动手练习。\\n3. 5 分钟复盘并记录问题。\\n告诉我你今天最想学什么，我可以帮你细化。";
+ if(/故事|创意/.test(q))return "创意种子：一座城市里的每盏灯，都保存着某个人的一段记忆。某天，城市停电，一位年轻的维修员发现有一盏灯仍在闪烁……";
+ if(/人工智能|AI/.test(q))return "简单来说，语言模型先从大量文本中学习语言规律，再根据上下文预测接下来合适的内容。它并不是把所有知识像书架一样逐条存起来；它通过训练形成参数，并在对话时结合上下文生成回答。";
+ return "我收到你的消息了！目前处于演示模式，所以还不能像 ChatGPT 一样理解任意问题。点击右上角「设置」，连接兼容的语言模型后，我才能真正回答你的问题。";
+}
+async function send(){
+ if(busy)return;const q=$("input").value.trim();if(!q)return;
+ $("input").value="";$("input").style.height="42px";addMessage("user",q);busy=true;$("send").textContent="…";
+ if(config.base&&config.model&&apiKey){
+  const temp=document.createElement("div");temp.className="msg assistant";temp.id="typing";temp.innerHTML='<div class="avatar">✦</div><div class="bubble">正在思考……</div>';$("messages").append(temp);
+  try{
+   const msgs=[{role:"system",content:config.persona||"你是一个友善的中文AI助手。"},...history.slice(-24)];
+   const url=config.base.replace(/\/+$/,"")+"/chat/completions";
+   const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:config.model,messages:msgs,temperature:0.7})});
+   if(!res.ok)throw new Error("服务返回错误："+res.status+"。请检查地址、模型名称、密钥和服务商的跨域设置。");
+   const data=await res.json();const answer=data.choices?.[0]?.message?.content;
+   if(!answer)throw new Error("模型没有返回可显示的文本。");
+   $("typing").remove();addMessage("assistant",typeof answer==="string"?answer:JSON.stringify(answer));
+  }catch(e){$("typing")?.remove();addMessage("assistant","连接没有成功："+e.message+"\\n\\n你仍可在演示模式下体验界面。请检查模型服务是否支持浏览器跨域请求（CORS）。",false)}
+ }else{await new Promise(r=>setTimeout(r,350));addMessage("assistant",demoReply(q),false)}
+ busy=false;$("send").textContent="➤";
+}
+$("send").onclick=send;
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("input").addEventListener("input",e=>{e.target.style.height="42px";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("input").value=b.dataset.prompt;send()});
+$("settingsBtn").onclick=()=>{$("base").value=config.base||"";$("model").value=config.model||"";$("persona").value=config.persona||"";$("settings").classList.add("show")};
+$("close").onclick=()=>$("settings").classList.remove("show");
+$("save").onclick=()=>{config={base:$("base").value.trim(),model:$("model").value.trim(),persona:$("persona").value.trim()};apiKey=$("key").value.trim();localStorage.setItem("sf_config",JSON.stringify(config));$("key").value="";$("settings").classList.remove("show");updateMode();addMessage("assistant",apiKey?"连接设置已保存在本次页面会话中。发送一条消息即可测试模型连接。":"设置已保存。请注意：没有 API Key 时仍处于演示模式。",false)};
+$("clear").onclick=()=>{if(confirm("确定清除本浏览器保存的聊天记录吗？")){history=[];saveHistory();render()}};
+render();updateMode();
+if(!history.length)addMessage("assistant","欢迎回来！我是智能朋友 AI。我们先从这个小小的起点开始，一起把我升级成真正的大模型助手。你可以先发消息体验，也可以打开设置了解模型连接。");
+</script>
+</body></html>
