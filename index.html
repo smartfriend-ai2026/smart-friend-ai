@@ -113,4 +113,52 @@ $("clear").onclick=()=>{if(confirm("确定清除本浏览器保存的聊天记�
 render();updateMode();
 if(!history.length)addMessage("assistant","欢迎回来！我是智能朋友 AI。我们先从这个小小的起点开始，一起把我升级成真正的大模型助手。你可以先发消息体验，也可以打开设置了解模型连接。");
 </script>
+ <div id="image-generator" style="padding:16px;margin:20px;border:1px solid #ddd;border-radius:12px;">
+  <h3>🎨 智能朋友 · AI 图片生成</h3>
+  <input id="imagePrompt" placeholder="描述你想生成的图片" style="width:100%;padding:12px;">
+  <button onclick="generateImage()" style="padding:12px;margin-top:10px;">
+    生成图片
+  </button>
+  <p id="imageStatus"></p>
+  <img id="generatedImage" style="width:100%;display:none;border-radius:12px;">
+</div>
+
+<script>
+async function generateImage() {
+  const prompt = document.getElementById("imagePrompt").value.trim();
+  const status = document.getElementById("imageStatus");
+  const img = document.getElementById("generatedImage");
+
+  if (!prompt) {
+    status.textContent = "请先描述想生成的图片";
+    return;
+  }
+
+  status.textContent = "正在生成，请稍等……";
+  img.style.display = "none";
+
+  try {
+    const response = await fetch(
+      "https://withered-term-94d3.3264896562.workers.dev/",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.image) {
+      throw new Error(data.message || "图片生成失败");
+    }
+
+    img.src = data.image;
+    img.style.display = "block";
+    status.textContent = "图片生成成功！❤️";
+  } catch (error) {
+    status.textContent = "生成失败：" + error.message;
+  }
+}
+</script>
 </body></html>
